@@ -1,0 +1,16 @@
+{
+  "name": "priliv-flight",
+  "type": "module",
+  "version": "1.2.0",
+  "private": true,
+  "scripts": {
+    "build": "node tools/build.mjs",
+    "debug": "node tools/build.mjs --debug",
+    "test:controls": "npm run debug && node tools/look.cjs chrome controls && node tools/look.cjs firefox controls",
+    "test": "npm run build && npm run test:controls && node tools/look.cjs chrome release && node tools/look.cjs firefox release"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.11",
+    "playwright": "1.62.1"
+  }
+}
