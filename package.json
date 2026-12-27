@@ -5,6 +5,8 @@
   "private": true,
   "scripts": {
     "build": "node tools/build.mjs",
+    "story": "node story/build.mjs",
+    "test:story": "node story/build.mjs && node story/test.cjs",
     "debug": "node tools/build.mjs --debug",
     "test:controls": "npm run debug && node tools/look.cjs chrome controls && node tools/look.cjs firefox controls",
     "test": "npm run build && npm run test:controls && node tools/look.cjs chrome release && node tools/look.cjs firefox release"

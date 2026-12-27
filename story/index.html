@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Прилив · Процедурная 3D-анимация</title>
+<meta name="description" content="Как в игре «Прилив» скат машет плавниками, почему ленты отстают на повороте и откуда берутся спирали света. Три интерактивных примера процедурной 3D-анимации.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#061628">
+<!--ICON-->
+<style>/*STYLE*/</style>
+</head>
+<body>
+<svg aria-hidden="true" style="position:absolute;width:0;height:0"><defs><!--SYMBOLS--></defs></svg>
+<button type="button" class="freeze toggle" aria-label="Остановить анимацию" title="Остановить анимацию"><svg><use href="#pause"/></svg></button>
+<header class="hero">
+  <canvas id="sea" aria-hidden="true"></canvas>
+  <div class="wrap">
+    <div class="intro">
+      <svg class="crest" aria-hidden="true"><use href="#crest"/></svg>
+      <h1>ПРИЛИВ</h1>
+      <div class="subtitle">Полёт сквозь небо</div>
+      <p>Меня попросили впечатлить анимацией. Я&nbsp;выбрала ската и&nbsp;научила его плавать по&nbsp;воздуху. Посмотри, как волна проходит от&nbsp;тела до&nbsp;кончиков плавников.</p>
+      <div class="actions">
+        <a class="play" href="https://karenpetrovich.github.io/priliv/" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true"><use href="#start"/></svg>Играть на ПК</a>
+        <a class="down" href="#motion">Как это сделано <span aria-hidden="true">↓</span></a>
+      </div>
+    </div>
+  </div>
+  <div class="light" role="group" aria-label="Освещение в трёх фазах игры">
+    <button aria-pressed="true">День</button>
+    <button aria-pressed="false">Затмение</button>
+    <button aria-pressed="false">Рассвет</button>
+  </div>
+</header>
+<main id="motion">
+  <div class="wrap">
+    <div class="lead">
+      <h2>Процедурная 3D-анимация</h2>
+      <svg aria-hidden="true"><use href="#star"/></svg>
+    </div>
+    <p class="method">В&nbsp;«Приливе» я использовала <strong>объёмные 3D-модели ската и&nbsp;китов</strong>. Я задала правила движения, а&nbsp;игра в&nbsp;каждом кадре вычисляет, как изогнутся плавники ската. Так работает <strong>процедурная вершинная анимация в&nbsp;реальном времени</strong>.</p>
+    <details class="tools">
+      <summary>Как браузер рисует ската?</summary>
+      <dl>
+        <dt>Название техники</dt>
+        <dd>По-английски этот способ называют <span lang="en">Real-Time Procedural Vertex Animation</span>.</dd>
+        <dt>Three.js</dt>
+        <dd>Это набор инструментов для создания объёмных сцен. С&nbsp;их помощью я разместила ската над океаном и&nbsp;выбрала, откуда его видит игрок.</dd>
+        <dt>WebGL 2</dt>
+        <dd>Через WebGL&nbsp;2 браузер передаёт команды видеокарте. По&nbsp;этим командам она рисует каждый кадр игры.</dd>
+        <dt>Вершинный шейдер</dt>
+        <dd>Эта программа работает на&nbsp;видеокарте и&nbsp;вычисляет, куда сдвинуть каждую точку на&nbsp;поверхности ската. Для таких программ есть специальный язык <strong>GLSL</strong>. На&nbsp;нём я описала взмах плавников.</dd>
+      </dl>
+    </details>
+    <p id="unavailable" hidden>Браузер не смог запустить трёхмерную анимацию. Пока здесь кадры из игры. Попробуй включить аппаратное ускорение в настройках браузера.</p>
+    <section class="scene">
+      <div class="text">
+        <div class="tag"><span>01</span> Волна по плавнику</div>
+        <h3>Вершинная анимация</h3>
+        <p>Поверхность ската состоит из&nbsp;маленьких треугольников. Точки, где они сходятся, называют <strong>вершинами</strong>. При взмахе точки у&nbsp;тела уже поднимаются, пока кончик плавника ещё опускается. Так получается волна.</p>
+        <p class="hint">Нажми на&nbsp;миниатюру, чтобы остановить взмах. Потяни ската мышью и&nbsp;посмотри на&nbsp;ту&nbsp;же позу сбоку или со&nbsp;спины.</p>
+        <button id="wire" class="check" aria-pressed="false">Показать сетку и вершины</button>
+      </div>
+      <div class="demo">
+        <canvas id="wing" role="img" aria-label="Объёмная модель ската. Волна идёт от тела к кончикам плавников."></canvas>
+        <div class="orbit">
+          <label for="angle">Поворот камеры</label>
+          <input id="angle" type="range" min="-180" max="180" value="0" step="1">
+          <output for="angle" id="degrees">0°</output>
+          <button type="button" id="front">Сбросить</button>
+        </div>
+        <div class="strip" role="group" aria-label="Выбери момент взмаха">
+          <button type="button" class="toggle" aria-label="Остановить взмах" title="Остановить взмах"><svg><use href="#pause"/></svg></button>
+          <div id="poses"></div>
+        </div>
+      </div>
+    </section>
+    <aside class="comparison">
+      <h3>Чем отличается анимация в&nbsp;<a href="https://karenpetrovich.github.io/nebo-na-privyazi/story/" target="_blank" rel="noopener noreferrer">«Небе на&nbsp;привязи»</a>?</h3>
+      <p>Там движения механика задали с&nbsp;помощью виртуального скелета, а&nbsp;волну вдоль тела дракона рассчитали по&nbsp;формуле. В&nbsp;самой игре ты видишь смену <strong>готовых 2D-картинок</strong>. Для одного разворота дракона их подготовили 352.</p>
+      <p>В&nbsp;«Приливе» браузер рисует ската прямо во&nbsp;время полёта. При повороте камеры ты видишь ту&nbsp;же <strong>3D-модель</strong> с&nbsp;другой стороны.</p>
+    </aside>
+    <section class="scene">
+      <div class="text">
+        <div class="tag"><span>02</span> Ленты на повороте</div>
+        <h3>Физическая симуляция</h3>
+        <p>Я собрала каждую ленту как цепочку из&nbsp;52&nbsp;звеньев. Одно звено тянет за&nbsp;собой следующее. Скат уже повернул, а&nbsp;кончик ленты ещё летит в&nbsp;прежнюю сторону. Так игра имитирует <strong>инерцию</strong>.</p>
+        <p class="hint">Мышью подними ската, затем резко опусти. Посмотри, когда за ним потянутся концы лент.</p>
+        <button id="links" class="check" aria-pressed="false">Показать звенья</button>
+      </div>
+      <div class="demo">
+        <canvas id="silk" tabindex="0" role="slider" aria-orientation="vertical" aria-label="Положение ската. Управляй мышью или стрелками вверх и вниз." aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"></canvas>
+      </div>
+    </section>
+    <section class="scene">
+      <div class="text">
+        <div class="tag"><span>03</span> Спираль в небе</div>
+        <h3>Шлейфы и частицы</h3>
+        <p>Игра на&nbsp;долю секунды запоминает путь каждого плавника и&nbsp;рисует вдоль него полосу света. При перевороте эти <strong>шлейфы</strong> закручиваются в&nbsp;спираль.</p>
+        <p>За искры отвечает <strong>система частиц</strong>. Каждая искра летит в&nbsp;свою сторону и&nbsp;гаснет в&nbsp;свой момент.</p>
+        <p class="hint">Выключи искры и повтори рывок, чтобы рассмотреть спираль.</p>
+        <div class="options">
+          <button id="slow" class="check" aria-pressed="true">Замедлить вдвое</button>
+          <button id="sparks" class="check" aria-pressed="true">Искры</button>
+        </div>
+      </div>
+      <div class="demo action">
+        <canvas id="roll" role="img" aria-label="Во время затмения скат делает бочку, оставляя два золотистых следа."></canvas>
+        <button id="restart"><span aria-hidden="true">↻</span> Повторить рывок</button>
+      </div>
+    </section>
+  </div>
+  <section class="budget">
+    <div class="wrap cost">
+      <div class="text">
+        <div class="tag"><svg aria-hidden="true"><use href="#star"/></svg>От идеи до релиза</div>
+        <h3>Сколько ушло на игру?</h3>
+        <p>Около <strong>11% недельного лимита Codex</strong> за два периода работы. Оценка по общему счётчику аккаунта, без этой презентации.</p>
+      </div>
+      <div class="bars">
+        <div>Первый пятичасовой лимит <strong>37%</strong></div>
+        <div class="track" aria-hidden="true"><i style="width:37%"></i></div>
+        <div>Второй пятичасовой лимит <strong>41%</strong></div>
+        <div class="track" aria-hidden="true"><i style="width:41%"></i></div>
+      </div>
+    </div>
+  </section>
+</main>
+<footer class="wrap">
+  <div>
+    <h2>Твой полёт</h2>
+    <p>Проведи ската через 19 колец за 90 секунд.<br>Управляй мышью. Для рывка нажми левую кнопку или пробел.</p>
+  </div>
+  <a class="play" href="https://karenpetrovich.github.io/priliv/" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true"><use href="#start"/></svg>Играть на ПК</a>
+</footer>
+<!--LICENSES-->
+<script>/*APP*/</script>
+</body>
+</html>

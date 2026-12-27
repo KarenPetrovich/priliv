@@ -230,8 +230,8 @@ export function createView(canvas){
  function filter(from,to,dx,dy,k=-1){
   blur.uniforms.source.value=from.texture;blur.uniforms.stepUV.value.set(dx/to.width,dy/to.height);blur.uniforms.cutoff.value=k;draw(blur,to)
  }
- function resize(q){
-  const w=Math.max(1,innerWidth),h=Math.max(1,innerHeight)
+ function resize(q,width=innerWidth,height=innerHeight){
+  const w=Math.max(1,width),h=Math.max(1,height)
   const factor=Math.min(devicePixelRatio*(q===2?1.12:1),Math.sqrt([990000,2170000,4200000][q]/(w*h)))
   camera.aspect=w/h;camera.updateProjectionMatrix()
   let x=Math.max(2,Math.round(w*factor)),y=Math.max(2,Math.round(h*factor))
